@@ -1,5 +1,6 @@
 import {pressureField} from './attack34.js'
 import {beamFactory,showParticle} from './fx32.js'
+import {tech} from './tech.js'
 import * as T from 'three'
 const V=T.Vector3, rand=Math.random
 function disc() {
@@ -34,6 +35,7 @@ export function effects(scene,hero){
  let signature=null,time=0,detail=1,diameter=1,wind=1,rate=1
  const flashes=[],lines=[],particles=[],trails=[]
  const radiance=beamFactory(scene),pressure=pressureField(scene)
+ const techFX=tech(scene,hero)
  const palm34=new V(),tip34=new V(),laserEnd=new V()
  let lasing=false,beamTime=0
  const palm=new V(),white=new T.Color(0xffffff)
@@ -243,7 +245,7 @@ export function effects(scene,hero){
    u.axis.value.set(.31,1,.18).normalize();u.age.value=0
  }
  function clear(){
-  laserTo(null);pressure.clear()
+  laserTo(null);pressure.clear();techFX.clear()
   for(const s of particles){s.life=0;if(s.smoke)s.mesh.visible=false}
   for(const s of flashes)s.life=0
   for(const s of lines){s.life=0;s.mesh.visible=false}
@@ -256,6 +258,7 @@ export function effects(scene,hero){
  function update(dt,camera,thrust){
    impactLight.intensity*=Math.exp(-16*dt)
    time+=dt
+   techFX.update(dt,time,detail,camera)
    if(lasing)beamTime+=dt
    for(let i=0;i<2;i++){
      const hand=hero.palms[i],phase=hand.userData.induction||0
@@ -348,5 +351,6 @@ export function effects(scene,hero){
  function quality(level){
    detail=level==='low'?0:level==='medium'?.49:level==='high'?.77:1
  }
- return {pressure:pressure.strip,wash,shot,laserTo,hit,scuff,shatter,wave,update,clear,flash,tint,quality,get detail(){return detail}}
+ return {pressure:pressure.strip,wash,shot,laserTo,hit,scuff,shatter,wave,update,clear,flash,tint,quality,
+   tech:techFX,get detail(){return detail}}
 }
