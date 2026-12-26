@@ -1264,7 +1264,14 @@ async function launch(){
    return view.warm?.(hero.root,()=>mode==='home',deck,
      ()=>touch.enabled?[]:[deckFight.preflight(),...invasion.prepare()])
  }
- if(!stepping)preflight()
+ // Shader warm-up must never block the menu: if a GPU or driver refuses a
+ // program, log it and still let the pilot start (the game compiles lazily).
+ if(!stepping){
+   try{
+     const warming=preflight()
+     if(warming&&typeof warming.catch==='function')warming.catch(e=>console.error('AEGIS warm-up',e))
+   }catch(e){console.error('AEGIS warm-up',e)}
+ }
  by('start').disabled=false;by('start').firstElementChild.textContent='Free flight'
  document.body.dataset.mode=mode
  function drawMeter(dt){
