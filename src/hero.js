@@ -83,6 +83,15 @@ function armorMaterial() {
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vFinish.y;')
       .replace('#include <emissivemap_fragment>', `
         totalEmissiveRadiance += vPlate * vFinish.z;
+        // Battle-worn seams: cool energy cracks through the red plates,
+        // as in the reference finish. Only on high detail (titanDetail>0).
+        if(titanDetail>.0){
+          vec3 cp=vCastPos*34.;
+          float wave=sin(cp.x*1.7+sin(cp.y*2.3+cp.z*1.1)*2.1)+sin(cp.y*1.9+sin(cp.z*2.7+cp.x)*1.7)+sin(cp.z*2.3+sin(cp.x*1.3+cp.y)*1.9);
+          float seam=exp(-pow(abs(wave)*7.,2.));
+          float redPlate=clamp(vPlate.r*1.35-vPlate.b,0.,1.)*(1.-vGold)*(1.-step(.1,vFinish.z));
+          totalEmissiveRadiance+=redPlate*seam*vec3(.12,.62,.95)*.42*titanDetail;
+        }
         float rim = 1.0 - clamp(dot(normal,normalize(vViewPosition)),0.0,1.0);
         totalEmissiveRadiance += vec3(.026,.046,.069)*rim*rim*rim*vFinish.y;
         // Reflections of the two narrow high-rises beside the hero fill in

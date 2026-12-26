@@ -1,0 +1,6 @@
+{
+  "installCommand": "npm ci --ignore-scripts",
+  "buildCommand": "node scripts/build.mjs",
+  "outputDirectory": "dist",
+  "rewrites": [{ "source": "/", "destination": "/AEGIS.html" }]
+}
