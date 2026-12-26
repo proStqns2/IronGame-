@@ -647,6 +647,7 @@ async function launch(){
      if(breakAt(center,r,up.clone()))debris.hit(center,up,1.3,true)
      if(actions.incidents.active)actions.incidents.area(center,r,55*kit.damage,up,'shock')
      fx.wave(center,r);sound.impact(true)
+     fx.tech.overload(center,0xffb347,1.5);fx.tech.echo(hero.root.matrixWorld,0xffb347)
      shake=.25;glare=.8;shockCD=3.6
    }
  })
@@ -672,6 +673,7 @@ async function launch(){
  addEventListener('mouseup',e=>{if(e.button===0)lmb=false;if(e.button===2)rmb=false})
  function depart(forward){
    boostLift=.22;vel.y=20
+   fx.tech.scan(pos,kit.color,1)
    if(forward)vel.addScaledVector(direction(yaw,0),forward*6.2)
    fx.wash(pos,kit.color,1,false);shake=Math.max(shake,.081)
    glare=Math.max(glare,.094)
@@ -759,7 +761,11 @@ async function launch(){
    else aero.steer(dt,burning&&!lmb,side||-look,-turn,vel.length())
    if(burning&&!forward&&!side&&!climb)forward=1
    aero.trim(dt,!forward&&!climb&&!side&&!burning&&!lmb&&!rmb&&!actions.busy,skid,vel,lateral,heading,flying&&!diving)
-   if(!wasBoost&&burning&&!aero.dash&&opening<.6)aero.ignition(pos,heading,vel,suit?kit.color:null)
+   if(!wasBoost&&burning&&!aero.dash&&opening<.6){
+     aero.ignition(pos,heading,vel,suit?kit.color:null)
+     fx.tech.overload(pos,suit?kit.color:0x7fd6ff,1)
+     fx.tech.echo(hero.root.matrixWorld,suit?kit.color:0x7fd6ff)
+   }
    wasBoost=burning
    power=clamp(power+(burning?-kit.charge:.245)*dt,0,1)
    if(suit===1&&flying&&!burning&&vel.length()>32)power=Math.min(1,power+.44*dt)

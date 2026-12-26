@@ -78,9 +78,9 @@ export function pilotActions({scene,camera,fx,land,trace,sound,notify,alarm,city
        change('parry');invuln=.53;sound.combat('parry')
        fx.wave(eye(),3.4);kick(.05,.15)
        incidents.area(eye(),4.9,39,heading,'parry')
-       notify('Perfect guard',.68);return 0
+       notify('Perfect guard',.68);fx.tech.overload(eye(),0x7ff5ff,1.2);return 0
      }
-     amount*=kit?.guard??.18;sound.combat('guard')
+     amount*=kit?.guard??.18;sound.combat('guard');fx.tech.shieldHit(eye())
    }else{
      if(action==='idle'||action==='pulse'||action==='beam'||action==='block')change('hurt')
      sound.combat('hurt')
@@ -354,6 +354,8 @@ export function pilotActions({scene,camera,fx,land,trace,sound,notify,alarm,city
     if(!hp){indicators();return}
     if(combo.includes(action)&&!attackDelivered&&phase>=.48){punch();attackDelivered=true}
     carryFrame(dt,yaw)
+    fx.tech.shield(eye(),0x5ce1ff,action==='block'||action==='parry'?1:0,dt)
+    fx.tech.repair(eye(),0x7dffb0,bruised<=0&&hp>0&&hp<100?.6:0)
     effects.update(dt,{action,phase,camera,heading,kit,time:age})
     if(incidents.active){
        incidents.update(dt,pos,yaw,air)
